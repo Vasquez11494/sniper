@@ -130,90 +130,120 @@ int main()
         cout << " Mazo Cargado exitosamente" << endl;
     }
 
-    // --- LÓGICA DE JUEGO AUTOMÁTICA (Según la tarea) ---
-    Carta *PilaA = nullptr, *PilaB = nullptr, *Deposito = nullptr;
-    int modoA = 1;  // Pila A inicia Ascendente (Imagen 4)
-    int modoB = 2;  // Pila B inicia Descendente (Imagen 4)
-    int punteo = 2; // Inicia en 2 por las cartas base
-
-    // Reparto base
-    apilar(PilaA, QuitarElPrimero(FrenteDelMazo, finalDelMazo));
-    apilar(PilaB, QuitarElPrimero(FrenteDelMazo, finalDelMazo));
-
-    // Contador para evitar bucle infinito si ninguna carta puede colocarse
-    int intentosFallidos = 0;
-    int cartasEnMazo = 24;
-
-    while (FrenteDelMazo != nullptr && intentosFallidos < cartasEnMazo)
+    // SE AGREGA APARA QUE SE REGISTRE TODO EN EL ARCHIVO TXT
+    ofstream archivoEscritura(nombreArchivo, ios::app);
+    if (archivoEscritura.is_open())
     {
-        Carta *cartaEnMano = QuitarElPrimero(FrenteDelMazo, finalDelMazo);
-        punteo++;
 
-        cout << "\nANALIZANDO CARTA: [" << cartaEnMano->codigo << "]" << endl;
+        archivoEscritura << "\n--- COMIENZO DE LA JUGADA ---\n"
+                         << endl;
 
-        // REGLA 4: Si es igual a algun tope, se van al DEPOSITO
-        if (cartaEnMano->valor == PilaA->valor)
-        {
-            cout << "Igual a Pila A -> Al Deposito ambos." << endl;
-            apilar(Deposito, cartaEnMano);
-            apilar(Deposito, QuitarElPrimero(PilaA, PilaA)); // Saca el tope de A
-            intentosFallidos = 0;
-        }
-        else if (cartaEnMano->valor == PilaB->valor)
-        {
-            cout << "Igual a Pila B -> Al Deposito ambos." << endl;
-            apilar(Deposito, cartaEnMano);
-            apilar(Deposito, QuitarElPrimero(PilaB, PilaB)); // Saca el tope de B
-            intentosFallidos = 0;
-        }
-        else
-        {
-            // Verificar en cuales puede entrar
-            bool cabeEnA = puedeColocarse(cartaEnMano, PilaA, modoA);
-            bool cabeEnB = puedeColocarse(cartaEnMano, PilaB, modoB);
+        // --- LÓGICA DE JUEGO AUTOMÁTICA (Según la tarea) ---
+        Carta *PilaA = nullptr, *PilaB = nullptr, *Deposito = nullptr;
+        int modoA = 1;  // Pila A inicia Ascendente (Imagen 4)
+        int modoB = 2;  // Pila B inicia Descendente (Imagen 4)
+        int punteo = 2; // Inicia en 2 por las cartas base
 
-            if (cabeEnA && cabeEnB)
+        // Reparto base
+        apilar(PilaA, QuitarElPrimero(FrenteDelMazo, finalDelMazo));
+        apilar(PilaB, QuitarElPrimero(FrenteDelMazo, finalDelMazo));
+
+        cout << "\n==========================================" << endl;
+        cout << " CARTAS BASE INICIALES:" << endl;
+        cout << " Pila A (ASC): [" << PilaA->codigo << "]" << endl;
+        cout << " Pila B (DESC): [" << PilaB->codigo << "]" << endl;
+        cout << "==========================================\n"
+             << endl;
+
+        archivoEscritura << "\n==========================================" << endl;
+        archivoEscritura << " CARTAS BASE INICIALES:" << endl;
+        archivoEscritura << " Pila A (ASC): [" << PilaA->codigo << "]" << endl;
+        archivoEscritura << " Pila B (DESC): [" << PilaB->codigo << "]" << endl;
+        archivoEscritura << "==========================================\n"
+             << endl;
+
+        // Contador para evitar bucle infinito si ninguna carta puede colocarse
+        int intentosFallidos = 0;
+        int cartasEnMazo = 24;
+
+        while (FrenteDelMazo != nullptr && intentosFallidos < cartasEnMazo)
+        {
+            Carta *cartaEnMano = QuitarElPrimero(FrenteDelMazo, finalDelMazo);
+            punteo++;
+
+            cout << "\nANALIZANDO CARTA: [" << cartaEnMano->codigo << "]" << endl;
+
+            // REGLA 4: Si es igual a algun tope, se van al DEPOSITO
+            if (cartaEnMano->valor == PilaA->valor)
             {
-                // REGLA 3: Menor distancia
-                int distA = abs(cartaEnMano->valor - PilaA->valor);
-                int distB = abs(cartaEnMano->valor - PilaB->valor);
-                if (distA <= distB)
-                    apilar(PilaA, cartaEnMano);
-                else
-                    apilar(PilaB, cartaEnMano);
-
+                cout << "Igual a Pila A -> Al Deposito ambos." << endl;
+                apilar(Deposito, cartaEnMano);
+                apilar(Deposito, QuitarElPrimero(PilaA, PilaA)); // Saca el tope de A
                 intentosFallidos = 0;
             }
-            else if (cabeEnA)
+            else if (cartaEnMano->valor == PilaB->valor)
             {
-                apilar(PilaA, cartaEnMano);
-                actualizarSentido(PilaA, modoA);
-                intentosFallidos = 0;
-            }
-            else if (cabeEnB)
-            {
-                apilar(PilaB, cartaEnMano);
-                actualizarSentido(PilaB, modoB);
+                cout << "Igual a Pila B -> Al Deposito ambos." << endl;
+                apilar(Deposito, cartaEnMano);
+                apilar(Deposito, QuitarElPrimero(PilaB, PilaB)); // Saca el tope de B
                 intentosFallidos = 0;
             }
             else
             {
-                // REGLA 5: Regresa al final del DECK
-                cout << "No cabe -> Al final del mazo." << endl;
-                CartaAlFinal(FrenteDelMazo, finalDelMazo, cartaEnMano);
-                intentosFallidos++; // Si llegamos a 24 seguidos, el juego para (Regla 6)
+                // Verificar en cuales puede entrar
+                bool cabeEnA = (PilaA != nullptr) ? puedeColocarse(cartaEnMano, PilaA, modoA) : true;
+                bool cabeEnB = (PilaB != nullptr) ? puedeColocarse(cartaEnMano, PilaB, modoB) : true;
+
+                if (cabeEnA && cabeEnB)
+                {
+
+                    // si fuera null ahora el valor es cero
+                    int vA = (PilaA != nullptr) ? PilaA->valor : 0;
+                    int vB = (PilaB != nullptr) ? PilaB->valor : 0;
+
+                    // REGLA 3: Menor distancia
+                    int distA = abs(cartaEnMano->valor - vA);
+                    int distB = abs(cartaEnMano->valor - vB);
+
+                    if (distA <= distB)
+                        apilar(PilaA, cartaEnMano);
+                    else
+                        apilar(PilaB, cartaEnMano);
+
+                    intentosFallidos = 0;
+                }
+                else if (cabeEnA)
+                {
+                    apilar(PilaA, cartaEnMano);
+                    actualizarSentido(PilaA, modoA);
+                    intentosFallidos = 0;
+                }
+                else if (cabeEnB)
+                {
+                    apilar(PilaB, cartaEnMano);
+                    actualizarSentido(PilaB, modoB);
+                    intentosFallidos = 0;
+                }
+                else
+                {
+                    // REGLA 5: Regresa al final del DECK
+                    cout << "No cabe -> Al final del mazo." << endl;
+                    CartaAlFinal(FrenteDelMazo, finalDelMazo, cartaEnMano);
+                    intentosFallidos++; // Si llegamos a 24 seguidos, el juego para (Regla 6)
+                }
             }
+
+            // Mostrar estado actual
+            if (PilaA)
+                cout << "Tope A: " << PilaA->codigo;
+            if (PilaB)
+                cout << " | Tope B: " << PilaB->codigo << endl;
         }
 
-        // Mostrar estado actual
-        if (PilaA)
-            cout << "Tope A: " << PilaA->codigo;
-        if (PilaB)
-            cout << " | Tope B: " << PilaB->codigo << endl;
+        cout << "\n*** JUEGO TERMINADO ***" << endl;
+        cout << "Punteo (Cartas extraidas): " << punteo << endl;
+
+        archivoEscritura.close();
     }
-
-    cout << "\n*** JUEGO TERMINADO ***" << endl;
-    cout << "Punteo (Cartas extraidas): " << punteo << endl;
-
     return 0;
 }
